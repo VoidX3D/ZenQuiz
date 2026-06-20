@@ -4,12 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "npx serve -l 4000 .",
-    "dev:open": "npx serve -l 4000 -O .",
-    "build": "tsc --noEmit",
-    "watch": "tsc --noEmit --watch"
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "esbuild": "^0.28.1",
     "serve": "^14.2.4",
     "typescript": "^5.7.3"
   }
