@@ -1,40 +1,57 @@
 import { QuizData } from './QuizData.js';
 import { QuizItem } from './QuizItem.js';
 import { QuizInfo } from './QuizInfo.js';
+import { icon } from './icons.js';
 
 export class QuizEngine {
-  private quizData: QuizData;
-  public quizInfo!: QuizInfo;
-  private score: number = 0;
-  private level: number = 1;
+  private quizData!: QuizData;
+  private quizInfo!: QuizInfo;
+  private score = 0;
+  private level = 1;
   private lastSelected: QuizItem | null = null;
   private quizItems: QuizItem[] = [];
-  private hittedIndex: number = 0;
+  private hittedIndex = 0;
   private container: HTMLElement;
-  private tilesContainer: HTMLElement;
+  private tilesContainer!: HTMLElement;
+  private bgMusic: HTMLAudioElement | null = null;
 
-  constructor(data: string, container: HTMLElement) {
+  constructor(container: HTMLElement) {
     this.container = container;
-    this.quizData = QuizData.fromJSON(data);
-    this.tilesContainer = document.createElement('div');
-    this.tilesContainer.className = 'tiles-grid';
-    this.container.appendChild(this.tilesContainer);
-    this.start();
   }
 
-  private start(): void {
-    this.createQuizItems(this.quizData.getDataTable());
+  start(data: { quiz: string; answer: string }[]): void {
+    this.clear();
+    this.quizData = QuizData.fromJSON({
+      userId: 'local',
+      dataTable: data,
+      lrsConfig: {},
+      strategies: { quizType: 1, rules: [{ quiz: 'answer' }] },
+      loID: 'custom-' + Date.now(),
+    });
+
+    this.container.innerHTML = '';
+    this.tilesContainer = document.createElement('div');
+    this.tilesContainer.className = 'tiles-grid';
+
+    this.createQuizItems(data);
     this.quizItems = QuizEngine.shuffle(this.quizItems);
     this.drawQuizItems();
     this.restart();
   }
 
-  private createQuizItems(dataTable: any[]): void {
+  private clear(): void {
+    this.stopMusic();
+    this.quizItems = [];
+    this.hittedIndex = 0;
+    this.score = 0;
+    this.level = 1;
+    this.lastSelected = null;
+  }
+
+  private createQuizItems(dataTable: { quiz: string; answer: string }[]): void {
     for (let i = 0; i < dataTable.length; i++) {
-      const quizItemQ = new QuizItem(dataTable[i].quiz, i);
-      const quizItemA = new QuizItem(dataTable[i].answer, i);
-      this.quizItems.push(quizItemQ);
-      this.quizItems.push(quizItemA);
+      this.quizItems.push(new QuizItem(dataTable[i].quiz, i));
+      this.quizItems.push(new QuizItem(dataTable[i].answer, i));
     }
   }
 
@@ -54,11 +71,14 @@ export class QuizEngine {
       this.tilesContainer.appendChild(item.element);
       item.element.addEventListener('click', () => this.onItemClick(item));
     }
+    if (this.quizInfo) {
+      this.container.insertBefore(this.quizInfo.element, this.tilesContainer);
+    }
+    this.container.appendChild(this.tilesContainer);
   }
 
   private onItemClick(item: QuizItem): void {
     if (item.matched) return;
-
     if (this.lastSelected === item) return;
 
     if (this.lastSelected !== null) {
@@ -70,7 +90,6 @@ export class QuizEngine {
         this.lastSelected = null;
         this.score += 100;
         this.quizInfo.score(this.score);
-
         if (this.isFinish()) {
           this.playSound('win');
           this.quizInfo.showWin();
@@ -99,10 +118,18 @@ export class QuizEngine {
   }
 
   private playMusic(): void {
-    const audio = new Audio('bin/res/music/clippity-clop.mp3');
-    audio.loop = true;
-    audio.volume = 0.3;
-    audio.play().catch(() => {});
+    this.stopMusic();
+    this.bgMusic = new Audio('bin/res/music/clippity-clop.mp3');
+    this.bgMusic.loop = true;
+    this.bgMusic.volume = 0.25;
+    this.bgMusic.play().catch(() => {});
+  }
+
+  private stopMusic(): void {
+    if (this.bgMusic) {
+      this.bgMusic.pause();
+      this.bgMusic = null;
+    }
   }
 
   restart(): void {
@@ -110,24 +137,24 @@ export class QuizEngine {
     this.level = 1;
     this.hittedIndex = 0;
     this.lastSelected = null;
-    this.quizItems.forEach(item => item.reset());
-    this.quizInfo.reset();
+    this.quizItems.forEach((item) => item.reset());
+    if (this.quizInfo) this.quizInfo.reset();
     this.playMusic();
   }
 
   replay(): void {
-    this.quizItems = [];
-    this.hittedIndex = 0;
-    this.score = 0;
-    this.level = 1;
-    this.createQuizItems(this.quizData.getDataTable());
-    this.quizItems = QuizEngine.shuffle(this.quizItems);
-    this.drawQuizItems();
-    this.quizInfo.reset();
-    this.playMusic();
+    const data = this.quizData.getDataTable();
+    this.clear();
+    this.start(data);
   }
 
   setQuizInfo(info: QuizInfo): void {
     this.quizInfo = info;
+  }
+
+  destroy(): void {
+    this.stopMusic();
+    this.quizItems = [];
+    this.container.innerHTML = '';
   }
 }
