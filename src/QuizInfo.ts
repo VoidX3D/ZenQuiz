@@ -1,20 +1,17 @@
-import { icon } from './icons.js';
+import { QuizEngine } from './QuizEngine.js';
 
 export class QuizInfo {
   public element: HTMLElement;
-  private levelLabel: HTMLElement;
-  private scoreLabel: HTMLElement;
+  public levelLabel: HTMLElement;
+  public scoreLabel: HTMLElement;
   public infoLabel: HTMLElement;
   public replayBtn: HTMLElement;
-  private winBanner: HTMLElement;
-  private onReplayCb: (() => void) | null = null;
+  private engine: QuizEngine;
 
-  constructor() {
+  constructor(engine: QuizEngine) {
+    this.engine = engine;
     this.element = document.createElement('div');
     this.element.className = 'quiz-hud';
-
-    const topRow = document.createElement('div');
-    topRow.className = 'hud-top';
 
     this.levelLabel = document.createElement('span');
     this.levelLabel.className = 'hud-level';
@@ -22,44 +19,33 @@ export class QuizInfo {
     this.scoreLabel = document.createElement('span');
     this.scoreLabel.className = 'hud-score';
 
-    topRow.appendChild(this.levelLabel);
-    topRow.appendChild(this.scoreLabel);
-
-    this.infoLabel = document.createElement('div');
+    this.infoLabel = document.createElement('span');
     this.infoLabel.className = 'hud-info';
-
-    this.winBanner = document.createElement('div');
-    this.winBanner.className = 'hud-win-banner';
-    this.winBanner.style.display = 'none';
-    this.winBanner.innerHTML = `
-      <span class="win-icon">${icon('trophy', 36)}</span>
-      <span class="win-text">Victory!</span>
-    `;
 
     this.replayBtn = document.createElement('button');
     this.replayBtn.className = 'replay-btn';
-    this.replayBtn.innerHTML = `${icon('replay', 20)} Play Again`;
+    this.replayBtn.textContent = '↺ Replay';
     this.replayBtn.addEventListener('click', () => {
-      if (this.onReplayCb) this.onReplayCb();
-      this.hideWin();
+      this.engine.replay();
+      this.replayBtn.style.display = 'none';
     });
     this.replayBtn.style.display = 'none';
 
+    const topRow = document.createElement('div');
+    topRow.className = 'hud-top';
+    topRow.appendChild(this.levelLabel);
+    topRow.appendChild(this.scoreLabel);
+
     this.element.appendChild(topRow);
     this.element.appendChild(this.infoLabel);
-    this.element.appendChild(this.winBanner);
     this.element.appendChild(this.replayBtn);
-  }
-
-  setOnReplay(cb: () => void): void {
-    this.onReplayCb = cb;
   }
 
   reset(): void {
     this.infoLabel.textContent = '';
     this.level(1);
     this.score(0);
-    this.hideWin();
+    this.replayBtn.style.display = 'none';
   }
 
   level(value: number): void {
@@ -71,13 +57,7 @@ export class QuizInfo {
   }
 
   showWin(): void {
-    this.winBanner.style.display = 'flex';
-    this.replayBtn.style.display = 'inline-flex';
-    this.infoLabel.textContent = 'All pairs matched!';
-  }
-
-  private hideWin(): void {
-    this.winBanner.style.display = 'none';
-    this.replayBtn.style.display = 'none';
+    this.infoLabel.textContent = '🎉 Awesome! You win!';
+    this.replayBtn.style.display = 'block';
   }
 }
