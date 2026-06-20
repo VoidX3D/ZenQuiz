@@ -1,101 +1,45 @@
+export class QuizItem {
+  public element: HTMLDivElement;
+  public quizIndex: number;
+  public quiz: string;
+  public matched: boolean = false;
+  private selected: boolean = false;
+  private textEl: HTMLSpanElement;
 
-/**
- * Quiz Item
- */
-class QuizItem extends Laya.Sprite{
+  constructor(quiz: string, quizIndex: number) {
+    this.quiz = quiz;
+    this.quizIndex = quizIndex;
+    this.element = document.createElement('div');
+    this.element.className = 'quiz-tile';
+    this.textEl = document.createElement('span');
+    this.textEl.className = 'quiz-tile-text';
+    this.textEl.textContent = this.quiz;
+    this.element.appendChild(this.textEl);
+  }
 
-    public x: number;
-    public y: number;
-    public width: number;
-    public height: number;
-    public quizIndex: number;
-    public matchId:number;
-    public quiz: any;
-    public txt: Laya.Text;
+  render(): void {
+    this.element.className = 'quiz-tile';
+    this.textEl.textContent = this.quiz;
+    this.matched = false;
+    this.selected = false;
+  }
 
-    constructor( quiz: any, quizIndex: number ){
-        super();
-        this.quiz = quiz;
-        this.quizIndex = quizIndex;
-    }
+  setSelected(selected: boolean): void {
+    this.selected = selected;
+    this.element.classList.toggle('selected', selected);
+  }
 
-    onClickQuizItem(): void {
-        if(quizInstance.getLastSelected() == this ){
-            console.log('Same item clicked, do nothing!');
-        }else{
-            if(quizInstance.getLastSelected() != null){
-                if(this.getQuizIndex() == quizInstance.getLastSelected().getQuizIndex()){
-                    Laya.SoundManager.playSound("res/music/success.wav");
-                    // hit
-                    console.log('Bingo, you are right!');
-                    Laya.stage.removeChild(quizInstance.getLastSelected());
-                    quizInstance.updateHittedIndex();
-                    Laya.stage.removeChild(this);
-                    quizInstance.updateHittedIndex();
-                    quizInstance.setLastSelected(null);
+  setMatched(): void {
+    this.matched = true;
+    this.element.classList.add('matched');
+    setTimeout(() => {
+      this.element.classList.add('hidden');
+    }, 400);
+  }
 
-                    quizInstance.updateScore();
-
-                    if(quizInstance.isFinish()){
-                        console.log('Awsome, you win the game!');
-                        Laya.SoundManager.playSound("res/music/win.wav");
-
-                        quizInstance.quizInfo.addChild(quizInstance.quizInfo.replayBtn);
-                    }
-
-                    return;
-                }else{
-                    quizInstance.getLastSelected().txt.bgColor = "#87CEEB";
-                    quizInstance.setLastSelected(null);
-                    Laya.SoundManager.playSound("res/music/error.wav");
-                    this.txt.bgColor = "#87CEEB";
-
-                    return;
-                }
-            }else{
-                Laya.SoundManager.playSound("res/music/click.wav");
-                this.txt.bgColor = "#7CFC00";
-            }
-            quizInstance.setLastSelected(this)
-            
-        }
-        
-    }
-
-    public init(x: number, y: number, width:number, height:number): void{
-
-        this.x = x;
-        this.y = y;
-        this.width = width;
-        this.height = height;
-
-        var txt = new Laya.Text();
-        txt.text = this.quiz;
-	    //txt.width = 400;
-		//自动换行
-		txt.wordWrap = false;
-
-		txt.align = "center";
-		txt.fontSize = 60;
-		txt.font = "Microsoft YaHei";
-		txt.color = "#FFFFFF";
-		txt.bold = true;
-        txt.borderColor = "#BDB76B";
-        txt.bgColor = "#87CEEB";
-        txt.width = width;
-        txt.stroke = 5;
-
-        txt.on('click', this, this.onClickQuizItem);
-
-        this.txt = txt;
-        this.addChild(txt);
-    }
-
-    public getQuizIndex(): number{
-        return this.quizIndex;
-    }
-
-    public setMatchId(id:number): void{
-        this.matchId = id;
-    }
-}       
+  reset(): void {
+    this.matched = false;
+    this.selected = false;
+    this.element.className = 'quiz-tile';
+  }
+}
