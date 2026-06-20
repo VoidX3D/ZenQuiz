@@ -1,22 +1,17 @@
 {
   "compilerOptions": {
-    "module": "amd",
-    "noImplicitAny": true,
-    "removeComments": true,
-    "preserveConstEnums": true,
+    "module": "ESNext",
+    "target": "ES2020",
+    "moduleResolution": "bundler",
+    "outDir": "./dist",
     "rootDir": "./",
-    "target": "es5",
-    "outFile": "./dist/release/assets/app.js"
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true
   },
-  "files": [
-    "laya/1.6.1/ts/LayaAir.d.ts",
-    "src/ui/layaUI.max.all.ts",
-    "src/BackGround.ts",
-    "src/LStatement.ts",
-    "src/QuizData.ts",
-    "src/QuizEngine.ts",
-    "src/QuizInfo.ts",
-    "src/QuizItem.ts",
-    "src/Role.ts"
-  ]
+  "include": ["src/**/*.ts"]
 }
